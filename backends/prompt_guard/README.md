@@ -117,3 +117,15 @@ by more than 1e-3. Measured for 22M: max difference **2.9e-6**.
 - Independent re-evaluation ([arXiv:2610.03448](https://arxiv.org/abs/2610.03448))
   measured the **86M** model's false positives on benign agent tool outputs:
   0.6% (AgentDojo) and 0.0% (τ-bench). The 22M was not reported separately.
+- **The default threshold misses injections buried in tool outputs.** In
+  [buried-injections](https://github.com/rudratoshs/buried-injections) (Oct 2026;
+  AgentDojo, 629 attack cases / 97 benign tool outputs, windowed like this
+  gateway), at 0.5 the 86M caught **1%** (6/629) and the 22M **0%**, with 0
+  false positives. Re-tuned on held-out suites to a ~2% false-positive
+  budget, the 86M reached **99%** at threshold **0.003** (5% false
+  positives, 97–100% per suite); the 22M reached 35% at 13% false
+  positives. The author warns that such a low threshold may be
+  recognising the study's single attack template rather than attacks in
+  general, and the study ran a community ONNX copy of the weights. If you
+  screen tool outputs with Prompt Guard 2, calibrate `threshold` on your
+  own traffic; do not rely on 0.5.

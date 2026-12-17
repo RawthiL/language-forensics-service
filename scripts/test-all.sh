@@ -19,6 +19,7 @@ cargo test --workspace
 echo "==> Rust: each backend builds on its own (feature isolation)"
 cargo build -q -p gateway --no-default-features --features horizon-guard
 cargo build -q -p gateway --no-default-features --features prompt-guard
+cargo build -q -p gateway --no-default-features --features jailbreak-detector
 
 echo "==> Rust release binary + Python OpenAPI contract test (real ONNX fixture)"
 cargo build --release -p gateway

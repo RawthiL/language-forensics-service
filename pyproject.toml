@@ -20,6 +20,11 @@ prompt-guard = [
     "huggingface_hub>=0.30", "onnx>=1.16", "onnxruntime>=1.18", "tokenizers>=0.21",
     "torch>=2.2", "transformers>=4.44", "safetensors>=0.4",
 ]
+# jailbreak-detector ships PyTorch weights only (MIT): same tooling as prompt-guard.
+jailbreak-detector = [
+    "huggingface_hub>=0.30", "onnx>=1.16", "onnxruntime>=1.18", "tokenizers>=0.21",
+    "torch>=2.2", "transformers>=4.44", "safetensors>=0.4",
+]
 # ONNX-only helpers (fixture generation, mock Triton) — no torch, no weights.
 onnx = ["onnx>=1.16", "onnxruntime>=1.18", "tokenizers>=0.21"]
 test = ["pytest>=8.0", "onnx>=1.16", "onnxruntime>=1.18", "tokenizers>=0.21"]

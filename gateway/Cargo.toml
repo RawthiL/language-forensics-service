@@ -10,15 +10,17 @@ license.workspace = true
 # Build a gateway with only the families you intend to serve, e.g.
 #   cargo build --release -p gateway --no-default-features --features horizon-guard
 [features]
-default = ["horizon-guard", "prompt-guard"]
+default = ["horizon-guard", "prompt-guard", "jailbreak-detector"]
 horizon-guard = ["dep:backend-horizon-guard"]
 # prompt-guard: weights are under the Llama 4 Community License (see backends/prompt_guard/README.md)
 prompt-guard = ["dep:backend-prompt-guard"]
+jailbreak-detector = ["dep:backend-jailbreak-detector"]
 
 [dependencies]
 backend-api.workspace = true
 backend-horizon-guard = { workspace = true, optional = true }
 backend-prompt-guard = { workspace = true, optional = true }
+backend-jailbreak-detector = { workspace = true, optional = true }
 axum = "0.8.9"
 futures-util = "0.3.34"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }

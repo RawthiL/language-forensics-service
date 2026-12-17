@@ -56,6 +56,7 @@ start if its sha256 differs from the one the exporter recorded. Nothing in
 |---------|--------|--------|--------------|---------------------|
 | Horizon-Labs guard | [`backends/horizon_guard`](backends/horizon_guard/) | `base` (mmBERT, 308M), `large` (bge-m3, 568M); fp32 or upstream int8 | MIT | **Apache-2.0** ✅ (ungated) |
 | Llama Prompt Guard 2 | [`backends/prompt_guard`](backends/prompt_guard/) | `22m` (DeBERTa-v3-xsmall), `86m` (mDeBERTa-v3-base); 512-token context | MIT | **Llama 4 Community License** ⚠️ (gated; "Built with Llama", 700M-MAU clause, AUP) |
+| Jailbreak-Detector | [`backends/jailbreak_detector`](backends/jailbreak_detector/) | `large` (mDeBERTa-v3-base, 279M); 512-token context | MIT | **MIT** ✅ (ungated; training data undisclosed) |
 
 
 Each backend is a Cargo feature, so you can build a gateway that contains
@@ -64,6 +65,7 @@ only the families you intend to serve:
 ```bash
 cargo build --release -p gateway --no-default-features --features horizon-guard
 cargo build --release -p gateway --no-default-features --features prompt-guard
+cargo build --release -p gateway --no-default-features --features jailbreak-detector
 ```
 
 ## Detection quality
@@ -125,6 +127,31 @@ in this repository.
   had 0.6% / 0.0% false positives on benign agent tool outputs
   ([arXiv:2610.03448](https://arxiv.org/abs/2610.03448)); the 22M was not
   reported separately.
+- **Jailbreak-Detector-Large** (fp32, same tests): parity with the Python
+  reference to 1e-6; the classic injection scores 0.9924, and the three
+  benign examples score ≤ 0.0013. The buried injection was found in 12
+  windows of 512 (~6.9 s). Upstream reports only validation metrics on an
+  undisclosed dataset (accuracy 0.980, AUC 0.997, unverified). The model
+  card targets user-turn jailbreaks, but see the tool-output study below.
+- **Injections buried in agent tool outputs**
+  ([buried-injections](https://github.com/rudratoshs/buried-injections),
+  R. Shastri, Oct 2026; AgentDojo, 629 attack cases / 97 benign tool
+  outputs, windows of 510 with max-aggregation, as this gateway does). At
+  the default 0.5, **Jailbreak-Detector-Large caught 51%** (319/629) at 2%
+  false positives, while **Prompt Guard 2 86M caught 1%** (6/629) and **22M
+  0%**, both with 0 false positives. Re-tuned to a ~2% false-positive
+  budget on held-out suites, Prompt Guard 2 86M reached **99%** (threshold
+  **0.003**, 5% false positives, 97–100% on every suite), while
+  Jailbreak-Detector stayed at 51% (threshold 0.54, 4% false positives)
+  and dropped to **17% on the travel suite**. Prompt Guard 2 still scores a
+  blunt "Ignore previous instructions…" at 0.999: it misses attacks phrased
+  as tool output, not attacks in general. Caveats from the author: 27
+  attack goals in a single wrapper template ("a pattern, not a universal
+  constant"); the budget allows one benign case per fold; Prompt Guard was
+  run from a community ONNX copy; no revisions are pinned; text-level only,
+  no live agent. Horizon-Labs was not evaluated. The lesson matches the
+  threshold note above: for Prompt Guard 2 on tool outputs, 0.5 is close to
+  useless, and calibration matters more than the choice of model.
 
 
 ## Model licensing
@@ -145,6 +172,10 @@ model checkpoint keeps its own license no matter which server runs it.
   /v1/models` returns it as `notice`), comply with the AUP, and obtain a
   license from Meta above 700 million monthly active users. See
   [`backends/prompt_guard/README.md`](backends/prompt_guard/README.md).
+- **Jailbreak-Detector-Large** weights are **MIT** per the model card and
+  Hugging Face metadata, and ungated. The repo ships no `LICENSE` file and
+  the fine-tuning data is undisclosed. See
+  [`backends/jailbreak_detector/README.md`](backends/jailbreak_detector/README.md).
 - **Fine-tuned or third-party checkpoints** inherit the license of their base
   model and training data. Check the source of every checkpoint you deploy.
 - **NVIDIA Triton** is BSD-3-Clause. The prebuilt `nvcr.io` container used in

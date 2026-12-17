@@ -24,5 +24,8 @@ tools/_proto
 config.yaml
 *.local.yaml
 
+# OS
+.DS_Store
+
 # Custom
 untracked

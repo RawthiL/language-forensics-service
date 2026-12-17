@@ -99,7 +99,7 @@ jobs:
           file: docker/Dockerfile.gateway
           platforms: linux/amd64
           build-args: |
-            FEATURES=horizon-guard prompt-guard
+            FEATURES=horizon-guard prompt-guard jailbreak-detector
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

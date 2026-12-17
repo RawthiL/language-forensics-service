@@ -34,7 +34,8 @@ ROOT = HERE.parent
 GATEWAY_BIN = Path(os.environ.get("GATEWAY_BIN", ROOT / "target" / "release" / "gateway"))
 SPEC = json.loads((ROOT / "docs" / "openapi.json").read_text())
 # (model, family) for every backend fixture
-FIXTURES = [("horizon-guard-fixture", "horizon-guard"), ("prompt-guard-fixture", "prompt-guard")]
+FIXTURES = [("horizon-guard-fixture", "horizon-guard"), ("prompt-guard-fixture", "prompt-guard"),
+            ("jailbreak-detector-fixture", "jailbreak-detector")]
 API_KEY = "integration-test-key"
 H = {"Authorization": f"Bearer {API_KEY}"}
 

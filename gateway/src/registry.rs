@@ -18,6 +18,11 @@ pub const BACKENDS: &[(&str, Factory)] = &[
     (backend_horizon_guard::FAMILY, backend_horizon_guard::create),
     #[cfg(feature = "prompt-guard")]
     (backend_prompt_guard::FAMILY, backend_prompt_guard::create),
+    #[cfg(feature = "jailbreak-detector")]
+    (
+        backend_jailbreak_detector::FAMILY,
+        backend_jailbreak_detector::create,
+    ),
 ];
 
 /// Parse the exporter's metadata JSON embedded in a Triton model config.

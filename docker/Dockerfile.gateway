@@ -8,7 +8,7 @@
 
 # Builder and runtime share the same Debian release so glibc matches.
 FROM rust:1-slim-bookworm AS build
-ARG FEATURES="horizon-guard prompt-guard"
+ARG FEATURES="horizon-guard prompt-guard jailbreak-detector"
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY backend-api ./backend-api
