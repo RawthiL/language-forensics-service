@@ -94,6 +94,15 @@ mod tests {
 
     use super::*;
 
+    /// Tests run in parallel: each call gets its own directory, so no test
+    /// reads a tokenizer.json another test is rewriting.
+    fn unique_dir(prefix: &str) -> std::path::PathBuf {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let n = NEXT.fetch_add(1, Ordering::Relaxed);
+        std::env::temp_dir().join(format!("{prefix}-{}-{n}", std::process::id()))
+    }
+
     const TOKENIZER: &str = r#"{"version":"1.0","truncation":null,"padding":null,
       "added_tokens":[],"normalizer":null,"pre_tokenizer":{"type":"Whitespace"},
       "post_processor":null,"decoder":null,
@@ -118,7 +127,7 @@ mod tests {
         labels: serde_json::Value,
         positive: serde_json::Value,
     ) -> Result<Box<dyn Backend>> {
-        let dir = std::env::temp_dir().join(format!("lfs-horizon-{}", std::process::id()));
+        let dir = unique_dir("lfs-horizon");
         let meta = info_with(&dir, labels, positive);
         create(&ModelInfo {
             name: "hg",

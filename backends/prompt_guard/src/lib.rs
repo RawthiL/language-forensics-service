@@ -107,13 +107,22 @@ mod tests {
 
     use super::*;
 
+    /// Tests run in parallel: each call gets its own directory, so no test
+    /// reads a tokenizer.json another test is rewriting.
+    fn unique_dir(prefix: &str) -> std::path::PathBuf {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let n = NEXT.fetch_add(1, Ordering::Relaxed);
+        std::env::temp_dir().join(format!("{prefix}-{}-{n}", std::process::id()))
+    }
+
     const TOKENIZER: &str = r#"{"version":"1.0","truncation":null,"padding":null,
       "added_tokens":[],"normalizer":null,"pre_tokenizer":{"type":"Whitespace"},
       "post_processor":null,"decoder":null,
       "model":{"type":"WordLevel","vocab":{"[UNK]":0,"hi":1},"unk_token":"[UNK]"}}"#;
 
     fn try_create(labels: Value, positive: Value, max_tokens: usize) -> Result<Box<dyn Backend>> {
-        let dir = std::env::temp_dir().join(format!("lfs-pg-{}", std::process::id()));
+        let dir = unique_dir("lfs-pg");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("tokenizer.json"), TOKENIZER).unwrap();
         let meta = json!({
